@@ -1,0 +1,19 @@
+# =========================================
+# ASV SITL Parameters
+# =========================================
+MAV_SYSID=1
+
+ATC_STR_RAT_P 0.003
+ATC_STR_RAT_FF 0.05
+ATC_STR_RAT_D 0.4
+ATC_STR_RAT_I 0.0
+
+CRUISE_SPEED 0.7
+WP_SPEED 0.7
+
+SERVO1_FUNCTION 73
+SERVO2_FUNCTION 0
+SERVO3_FUNCTION 74
+SERVO4_FUNCTION 0
+SERVO5_FUNCTION 0
+SERVO6_FUNCTION 0

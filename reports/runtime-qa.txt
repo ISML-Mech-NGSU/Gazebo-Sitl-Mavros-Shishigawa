@@ -1,0 +1,4 @@
+ASV1: MAVROS connected, camera frames streaming
+ASV2: MAVROS connected, camera frames streaming
+ASV3: MAVROS connected, camera frames streaming
+PASS: all 10 services running; all 3 MAVROS connected and cameras streaming

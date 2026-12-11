@@ -1,0 +1,6 @@
+models/
+worlds/
+reports/
+*.tar.gz
+.git/
+__pycache__/

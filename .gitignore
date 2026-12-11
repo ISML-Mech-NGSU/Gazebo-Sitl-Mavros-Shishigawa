@@ -1,0 +1,9 @@
+# local env / caches
+.env
+__pycache__/
+*.pyc
+*.log
+# archives and macOS metadata
+*.tar.gz
+._*
+.DS_Store

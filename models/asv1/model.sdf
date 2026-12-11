@@ -1,0 +1,261 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="asv1">
+    <link name="base_link">
+      <inertial>
+        <pose>0 0 -0.10 0 0 0</pose>
+        <mass>100.0</mass>
+        <inertia>
+          <ixx>7.15</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>19.60</iyy>
+          <iyz>0</iyz>
+          <izz>22.59</izz>
+        </inertia>
+      </inertial>
+      <collision name="hull_collision">
+        <pose>-0.1182 -1.7826 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>models://asv/meshes/asv_lowpoly.stl</uri>
+            <scale>0.001 0.001 0.001</scale>
+          </mesh>
+        </geometry>
+      </collision>
+      <visual name="hull_visual">
+        <pose>-0.1182 -1.7826 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://asv/meshes/asv_lowpoly.stl</uri>
+            <scale>0.001 0.001 0.001</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1.0 0.4 0.0 1</diffuse>
+          <ambient>1.0 0.4 0.0 1</ambient>
+          <specular>0.5 0.5 0.5 1</specular>
+        </material>
+      </visual>
+      <sensor name="imu_sensor" type="imu">
+        <pose degrees="true">0 0 0 180 0 0</pose>
+        <always_on>1</always_on>
+        <update_rate>1000.0</update_rate>
+      </sensor>
+    </link>
+    <link name="motor_main_port_link">
+      <pose degrees="true">-0.65 0.33 -0.15 0 -90 0</pose>
+      <inertial>
+        <mass>0.5</mass>
+        <inertia>
+          <ixx>0.001</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.001</iyy>
+          <iyz>0</iyz>
+          <izz>0.001</izz>
+        </inertia>
+      </inertial>
+    </link>
+    <joint name="motor_main_port_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>motor_main_port_link</child>
+      <axis>
+        <xyz>0 0 -1</xyz>
+        <limit>
+          <lower>-1e16</lower>
+          <upper>1e16</upper>
+        </limit>
+        <dynamics>
+          <damping>0.02</damping>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="motor_main_stbd_link">
+      <pose degrees="true">-0.65 -0.33 -0.15 0 -90 0</pose>
+      <inertial>
+        <mass>0.5</mass>
+        <inertia>
+          <ixx>0.001</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.001</iyy>
+          <iyz>0</iyz>
+          <izz>0.001</izz>
+        </inertia>
+      </inertial>
+    </link>
+    <joint name="motor_main_stbd_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>motor_main_stbd_link</child>
+      <axis>
+        <xyz>0 0 -1</xyz>
+        <limit>
+          <lower>-1e16</lower>
+          <upper>1e16</upper>
+        </limit>
+        <dynamics>
+          <damping>0.02</damping>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="camera_link">
+      <pose relative_to="base_link">
+        0.55 0.0 0.45 0 0 0
+      </pose>
+      <inertial>
+        <mass>0.1</mass>
+        <inertia>
+          <ixx>0.001</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.001</iyy>
+          <iyz>0.0</iyz>
+          <izz>0.001</izz>
+        </inertia>
+      </inertial>
+      <visual name="camera_visual">
+        <geometry>
+          <box>
+            <size>0.08 0.05 0.05</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.1 0.1 0.1 1</ambient>
+          <diffuse>0.1 0.1 0.1 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+      <collision name="camera_collision">
+        <geometry>
+          <box>
+            <size>0.08 0.05 0.05</size>
+          </box>
+        </geometry>
+      </collision>
+      <sensor name="front_camera" type="camera">
+        <always_on>true</always_on>
+        <update_rate>30</update_rate>
+        <topic>/asv1/camera/front/image</topic>
+        <camera>
+          <horizontal_fov>1.0472</horizontal_fov>
+          <image>
+            <width>1280</width>
+            <height>720</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>500.0</far>
+          </clip>
+        </camera>
+      </sensor>
+    </link>
+    <joint name="camera_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>camera_link</child>
+    </joint>
+    <plugin name="gz::sim::systems::JointStatePublisher" filename="gz-sim-joint-state-publisher-system">
+    </plugin>
+    <plugin name="gz::sim::systems::OdometryPublisher" filename="gz-sim-odometry-publisher-system">
+      <odom_frame>asv1/odom</odom_frame>
+      <robot_base_frame>asv1/base_link</robot_base_frame>
+      <dimensions>3</dimensions>
+      <odom_topic>/model/asv1/odometry</odom_topic>
+      <tf_topic>/model/asv1/pose</tf_topic>
+    </plugin>
+    <plugin name="gz::sim::systems::Thruster" filename="gz-sim-thruster-system">
+      <namespace>asv1</namespace>
+      <joint_name>motor_main_port_joint</joint_name>
+      <thrust_coefficient>-0.02</thrust_coefficient>
+      <fluid_density>1025</fluid_density>
+      <propeller_diameter>0.1</propeller_diameter>
+      <velocity_control>0</velocity_control>
+      <use_angvel_cmd>0</use_angvel_cmd>
+    </plugin>
+    <plugin name="gz::sim::systems::Thruster" filename="gz-sim-thruster-system">
+      <namespace>asv1</namespace>
+      <joint_name>motor_main_stbd_joint</joint_name>
+      <thrust_coefficient>0.02</thrust_coefficient>
+      <fluid_density>1025</fluid_density>
+      <propeller_diameter>0.1</propeller_diameter>
+      <velocity_control>0</velocity_control>
+      <use_angvel_cmd>0</use_angvel_cmd>
+    </plugin>
+    <plugin filename="libSurface.so" name="vrx::Surface">
+      <link_name>base_link</link_name>
+      <hull_length>1.45</hull_length>
+      <hull_radius>0.35</hull_radius>
+      <fluid_level>0</fluid_level>
+      <fluid_density>1025</fluid_density>
+      <points>
+        <point> 0.60  0.38 -0.57</point>
+        <point>-0.60  0.38 -0.57</point>
+        <point> 0.60  0.28 -0.57</point>
+        <point>-0.60  0.28 -0.57</point>
+        <point> 0.60 -0.28 -0.57</point>
+        <point>-0.60 -0.28 -0.57</point>
+        <point> 0.60 -0.38 -0.57</point>
+        <point>-0.60 -0.38 -0.57</point>
+      </points>
+      <wavefield>
+        <topic>/vrx/wavefield/parameters</topic>
+        <wave>
+          <model>PMS</model>
+          <number>3</number>
+          <scale>1.1</scale>
+          <period>2.5</period>
+          <gain>0.2</gain>
+          <steepness>0.0</steepness>
+          <direction>0.0</direction>
+          <angle>0.4</angle>
+          <tau>5.0</tau>
+          <phase>0.0</phase>
+        </wave>
+      </wavefield>
+    </plugin>
+    <plugin filename="libSimpleHydrodynamics.so" name="vrx::SimpleHydrodynamics">
+      <link_name>base_link</link_name>
+      <xDotU>5.0</xDotU>
+      <yDotV>60.0</yDotV>
+      <nDotR>20</nDotR>
+      <xU>8.0</xU>
+      <xUU>20.0</xUU>
+      <yV>40.0</yV>
+      <yVV>100.0</yVV>
+      <zW>800.0</zW>
+      <kP>500.0</kP>
+      <kPP>200.0</kPP>
+      <mQ>300.0</mQ>
+      <mQQ>150.0</mQQ>
+      <nR>18.0</nR>
+      <nRR>40.0</nRR>
+    </plugin>
+    <plugin name="ArduPilotPlugin" filename="ArduPilotPlugin">
+      <fdm_addr>0.0.0.0</fdm_addr>
+      <fdm_port_in>9002</fdm_port_in>
+      <connectionTimeoutMaxCount>5</connectionTimeoutMaxCount>
+      <lock_step>0</lock_step>
+      <gazeboXYZToNED degrees="true">0 0 0 180 0 90</gazeboXYZToNED>
+      <imuName>base_link::imu_sensor</imuName>
+      <control channel="0">
+        <jointName>motor_main_port_joint</jointName>
+        <multiplier>150</multiplier>
+        <offset>-0.5</offset>
+        <servo_min>1000</servo_min>
+        <servo_max>2000</servo_max>
+        <type>COMMAND</type>
+        <cmd_topic>/model/asv1/joint/motor_main_port_joint/cmd_thrust</cmd_topic>
+      </control>
+      <control channel="2">
+        <jointName>motor_main_stbd_joint</jointName>
+        <multiplier>150</multiplier>
+        <offset>-0.5</offset>
+        <servo_min>1000</servo_min>
+        <servo_max>2000</servo_max>
+        <type>COMMAND</type>
+        <cmd_topic>/model/asv1/joint/motor_main_stbd_joint/cmd_thrust</cmd_topic>
+      </control>
+    </plugin>
+  </model>
+</sdf>

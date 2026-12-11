@@ -1,0 +1,1 @@
+PASS: compose, relative mounts, 4 image recipes, 3 SYSIDs/ports/namespaces/cameras, model URIs, asset hashes, unchanged base world, no external home paths

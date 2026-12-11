@@ -1,0 +1,345 @@
+<sdf version="1.9">
+  <model name="asv3">
+
+    <!-- ============================================================
+         NTT ASV catamaran model
+         Hull dimensions:
+           Total length: 1.45 m
+           Total width:  0.78 m  (hull centers at y = ±0.33 m)
+           Hull width (each): 0.12 m
+           Draft:        ~0.175 m
+           Mass:         100 kg (provisional)
+
+         Thruster layout (top view, X=forward, Y=port):
+           [C]↙  ↘[C]      front control (thrust: ↙=(-X+Y), ↘=(-X-Y))
+           [C]↖  ↗[C]      rear  control (thrust: ↖=(+X+Y), ↗=(+X-Y))
+           [M]↓  ↓[M]      main  (thrust: -X = forward)
+
+         Thruster pose rpy = (0, -90, yaw_deg) → thrust dir = (cosYaw, sinYaw, 0)
+           main:             yaw=  0  → (+X,  0 ) forward
+           ctrl front port:  yaw=135  → (-X, +Y) ↙
+           ctrl front stbd:  yaw=-135 → (-X, -Y) ↘
+           ctrl rear  port:  yaw= 45  → (+X, +Y) ↖
+           ctrl rear  stbd:  yaw=-45  → (+X, -Y) ↗
+    ============================================================ -->
+
+    <link name="base_link">
+      <inertial>
+        <!-- CoG approx 10 cm below waterline -->
+        <pose>0 0 -0.10 0 0 0</pose>
+        <mass>100.0</mass>
+        <!-- Box approximation: L=1.45m W=0.78m H=0.5m -->
+        <inertia>
+          <ixx>7.15</ixx>   <!-- m/12*(W²+H²) -->
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>19.60</iyy>  <!-- m/12*(L²+H²) -->
+          <iyz>0</iyz>
+          <izz>22.59</izz>  <!-- m/12*(L²+W²) -->
+        </inertia>
+      </inertial>
+
+      <!-- asv.stl はFusion360エクスポート時の原点ズレにより、
+           メッシュのX/Y重心がlinkの原点から大きく離れている(実測: X+118.2mm, Y+1782.6mm)。
+           そのため回転時に見た目のハルが本来の回転軸(link原点)から離れた位置を
+           中心に振り回されるように見えていた(2026-07-05 検証済み)。
+           以下のposeで打ち消して原点に再センタリングする。Zは既存の喫水チューニング
+           (surface points z=-0.57等)と整合済みのため変更しない。 -->
+      <collision name="hull_collision">
+        <pose>-0.1182 -1.7826 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>models://asv/meshes/asv_lowpoly.stl</uri>
+            <scale>0.001 0.001 0.001</scale>
+          </mesh>
+        </geometry>
+      </collision>
+
+      <visual name="hull_visual">
+        <pose>-0.1182 -1.7826 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://asv/meshes/asv_lowpoly.stl</uri>
+            <scale>0.001 0.001 0.001</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1.0 0.4 0.0 1</diffuse>
+          <ambient>1.0 0.4 0.0 1</ambient>
+          <specular>0.5 0.5 0.5 1</specular>
+        </material>
+      </visual>
+
+      <sensor name="imu_sensor" type="imu">
+        <pose degrees="true">0 0 0 180 0 0</pose>
+        <always_on>1</always_on>
+        <update_rate>1000.0</update_rate>
+      </sensor>
+    </link>
+
+    <!-- ============================================================
+         Main thrusters (rear of each hull, thrust in +X = forward)
+    ============================================================ -->
+
+    <link name="motor_main_port_link">
+      <pose degrees="true">-0.65 0.33 -0.15 0 -90 0</pose>
+      <inertial>
+        <mass>0.5</mass>
+        <inertia><ixx>0.001</ixx><ixy>0</ixy><ixz>0</ixz><iyy>0.001</iyy><iyz>0</iyz><izz>0.001</izz></inertia>
+      </inertial>
+    </link>
+    <joint name="motor_main_port_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>motor_main_port_link</child>
+      <axis>
+        <xyz>0 0 -1</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        <dynamics><damping>0.02</damping></dynamics>
+      </axis>
+    </joint>
+
+    <link name="motor_main_stbd_link">
+      <pose degrees="true">-0.65 -0.33 -0.15 0 -90 0</pose>
+      <inertial>
+        <mass>0.5</mass>
+        <inertia><ixx>0.001</ixx><ixy>0</ixy><ixz>0</ixz><iyy>0.001</iyy><iyz>0</iyz><izz>0.001</izz></inertia>
+      </inertial>
+    </link>
+    <joint name="motor_main_stbd_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>motor_main_stbd_link</child>
+      <axis>
+        <xyz>0 0 -1</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        <dynamics><damping>0.02</damping></dynamics>
+      </axis>
+    </joint>
+
+
+    <!-- ============================================================
+         Front camera
+         base_linkに固定した前方監視カメラ
+    ============================================================ -->
+
+    <link name="camera_link">
+      <!--
+        base_link基準
+        x: 前方
+        y: 左方
+        z: 上方
+      -->
+      <pose relative_to="base_link">
+        0.55 0.0 0.45 0 0 0
+      </pose>
+
+      <inertial>
+        <mass>0.1</mass>
+        <inertia>
+          <ixx>0.001</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.001</iyy>
+          <iyz>0.0</iyz>
+          <izz>0.001</izz>
+        </inertia>
+      </inertial>
+
+      <!-- 確認用の簡易外形 -->
+      <visual name="camera_visual">
+        <geometry>
+          <box>
+            <size>0.08 0.05 0.05</size>
+          </box>
+        </geometry>
+
+        <material>
+          <ambient>0.1 0.1 0.1 1</ambient>
+          <diffuse>0.1 0.1 0.1 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+
+      <collision name="camera_collision">
+        <geometry>
+          <box>
+            <size>0.08 0.05 0.05</size>
+          </box>
+        </geometry>
+      </collision>
+
+      <sensor name="front_camera" type="camera">
+        <always_on>true</always_on>
+        <update_rate>30</update_rate>
+
+        <!-- Gazebo Transportの画像トピック -->
+        <topic>/asv3/camera/front/image</topic>
+
+        <camera>
+          <!-- 約60 deg -->
+          <horizontal_fov>1.0472</horizontal_fov>
+
+          <image>
+            <width>1280</width>
+            <height>720</height>
+            <format>R8G8B8</format>
+          </image>
+
+          <clip>
+            <near>0.1</near>
+            <far>500.0</far>
+          </clip>
+        </camera>
+      </sensor>
+    </link>
+
+    <joint name="camera_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>camera_link</child>
+    </joint>
+
+
+    <!-- ============================================================
+         Plugins
+    ============================================================ -->
+
+    <plugin name="gz::sim::systems::JointStatePublisher"
+      filename="gz-sim-joint-state-publisher-system">
+    </plugin>
+
+    <plugin name="gz::sim::systems::OdometryPublisher"
+      filename="gz-sim-odometry-publisher-system">
+      <odom_frame>asv3/odom</odom_frame>
+      <robot_base_frame>asv3/base_link</robot_base_frame>
+      <dimensions>3</dimensions>
+
+      <odom_topic>/model/asv3/odometry</odom_topic>
+      <tf_topic>/model/asv3/pose</tf_topic>
+    </plugin>
+
+    <!-- ============================================================
+         Thruster plugins
+         Main:    7kgf/2基 = 34.35N/基 (実機スペック)
+                  ※ opencampus_ws版はデモ用に増速するため、下のArduPilotPlugin
+                    control(channel 0/2)のmultiplierを68.7→103(約1.5倍)に変更済み
+                    (研究用 ~/gz_ws 側の68.7は未変更)
+         Control: 5.5kgf/4基 = 13.49N/基  multiplier = 13.49/0.5 ≈ 27
+    ============================================================ -->
+
+    <plugin name="gz::sim::systems::Thruster" filename="gz-sim-thruster-system">
+      <namespace>asv3</namespace>
+      <joint_name>motor_main_port_joint</joint_name>
+      <thrust_coefficient>-0.02</thrust_coefficient>
+      <fluid_density>1025</fluid_density>
+      <propeller_diameter>0.1</propeller_diameter>
+      <velocity_control>0</velocity_control>
+      <use_angvel_cmd>0</use_angvel_cmd>
+    </plugin>
+
+    <plugin name="gz::sim::systems::Thruster" filename="gz-sim-thruster-system">
+      <namespace>asv3</namespace>
+      <joint_name>motor_main_stbd_joint</joint_name>
+      <thrust_coefficient>0.02</thrust_coefficient>
+      <fluid_density>1025</fluid_density>
+      <propeller_diameter>0.1</propeller_diameter>
+      <velocity_control>0</velocity_control>
+      <use_angvel_cmd>0</use_angvel_cmd>
+    </plugin>
+
+  
+
+    <!-- ============================================================
+         Buoyancy: VRX libSurface.so
+         Catamaran: hull centers at y=±0.33m, hull width=0.12m
+         8 surface points (4 per hull)
+         hull_radius=0.35m: equivalent single-hull for 100kg @ 36% submersion
+         F_max = 1025*9.8*pi*0.35^2*1.45/2 = 2807N > 1010N (103kg)
+    ============================================================ -->
+    <plugin filename="libSurface.so" name="vrx::Surface">
+      <link_name>base_link</link_name>
+      <hull_length>1.45</hull_length>
+      <hull_radius>0.35</hull_radius>
+      <fluid_level>0</fluid_level>
+      <fluid_density>1025</fluid_density>
+      <points>
+        <!-- z=-0.57: deltaZ_eq=0.165m → link_z_eq=0.401m → draft=17.5cm -->
+        <!-- pipes (body z>-0.30) at world z>+0.10m = above water -->
+        <point> 0.60  0.38 -0.57</point>
+        <point>-0.60  0.38 -0.57</point>
+        <point> 0.60  0.28 -0.57</point>
+        <point>-0.60  0.28 -0.57</point>
+        <point> 0.60 -0.28 -0.57</point>
+        <point>-0.60 -0.28 -0.57</point>
+        <point> 0.60 -0.38 -0.57</point>
+        <point>-0.60 -0.38 -0.57</point>
+      </points>
+
+  <!-- ===== 2026-08-05 変更 j(Hiro) =====
+       gain=0 では波浪を受けないため、
+       world側で設定した波浪をそのまま反映するよう gain=1.0 に変更
+  -->
+      <wavefield>
+        <topic>/vrx/wavefield/parameters</topic>
+        <wave><gain>1.0</gain></wave>
+      </wavefield>
+    </plugin>
+
+    <!-- ============================================================
+         Hydrodynamic drag: VRX libSimpleHydrodynamics.so
+         Initial values (tuning needed after first test)
+    ============================================================ -->
+    <plugin filename="libSimpleHydrodynamics.so" name="vrx::SimpleHydrodynamics">
+      <link_name>base_link</link_name>
+      <xDotU>5.0</xDotU>
+      <yDotV>60.0</yDotV>
+      <nDotR>20</nDotR>
+      <xU>8.0</xU>
+      <xUU>20.0</xUU>
+      <yV>40.0</yV>
+      <yVV>100.0</yVV>
+      <zW>800.0</zW>
+      <kP>500.0</kP>
+      <kPP>200.0</kPP>
+      <mQ>300.0</mQ>
+      <mQQ>150.0</mQQ>
+      <nR>18.0</nR>
+      <nRR>40.0</nRR>
+    </plugin>
+
+    <!-- ============================================================
+         ArduPilotPlugin
+         ch0 = SERVO1 (ThrottleLeft  func=73) → main port
+         ch2 = SERVO3 (ThrottleRight func=74) → main stbd
+         ch1,3,4,5 → control thrusters (need custom SERVO function setup)
+    ============================================================ -->
+    <plugin name="ArduPilotPlugin" filename="ArduPilotPlugin">
+      <fdm_addr>0.0.0.0</fdm_addr>
+      <fdm_port_in>9022</fdm_port_in>
+      <connectionTimeoutMaxCount>5</connectionTimeoutMaxCount>
+      <lock_step>0</lock_step>
+      <gazeboXYZToNED degrees="true">0 0 0 180 0 90</gazeboXYZToNED>
+      <imuName>base_link::imu_sensor</imuName>
+
+      <control channel="0">
+        <jointName>motor_main_port_joint</jointName>
+        <multiplier>150</multiplier>
+        <offset>-0.5</offset>
+        <servo_min>1000</servo_min>
+        <servo_max>2000</servo_max>
+        <type>COMMAND</type>
+        <cmd_topic>/model/asv3/joint/motor_main_port_joint/cmd_thrust</cmd_topic>
+      </control>
+
+      <control channel="2">
+        <jointName>motor_main_stbd_joint</jointName>
+        <multiplier>150</multiplier>
+        <offset>-0.5</offset>
+        <servo_min>1000</servo_min>
+        <servo_max>2000</servo_max>
+        <type>COMMAND</type>
+        <cmd_topic>/model/asv3/joint/motor_main_stbd_joint/cmd_thrust</cmd_topic>
+      </control>
+
+    </plugin>
+
+  </model>
+</sdf>

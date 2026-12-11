@@ -1,0 +1,65 @@
+diff --git a/include/SocketUDP.hh b/include/SocketUDP.hh
+index bd23a9b..79ca5ba 100644
+--- a/include/SocketUDP.hh
++++ b/include/SocketUDP.hh
+@@ -20,6 +20,7 @@
+ 
+ #include <fcntl.h>
+ #include <unistd.h>
++#include <string>
+ 
+ #ifdef _WIN32
+ #include <winsock2.h>
+@@ -61,7 +62,7 @@ public:
+     ssize_t recv(void *pkt, size_t size, uint32_t timeout_ms);
+ 
+     /// \brief Get last client address and port
+-    void get_client_address(const char *&ip_addr, uint16_t &port);
++    void get_client_address(std::string &ip_addr, uint16_t &port);
+ 
+ private:
+     /// \brief File descriptor.
+diff --git a/src/ArduPilotPlugin.cc b/src/ArduPilotPlugin.cc
+index 8309c37..d0b736f 100755
+--- a/src/ArduPilotPlugin.cc
++++ b/src/ArduPilotPlugin.cc
+@@ -230,7 +230,7 @@ class gz::sim::systems::ArduPilotPluginPrivate
+   public: std::string fdm_address{"127.0.0.1"};
+ 
+   /// \brief The address for the SITL flight controller - auto detected
+-  public: const char* fcu_address{nullptr};
++  public: std::string fcu_address;
+ 
+   /// \brief The port for the flight dynamics model
+   public: uint16_t fdm_port_in{9002};
+@@ -1422,7 +1422,7 @@ namespace
+ template<typename TServoPacket>
+ ssize_t getServoPacket(
+   SocketUDP &_sock,
+-  const char *&_fcu_address,
++  std::string &_fcu_address,
+   uint16_t &_fcu_port_out,
+   uint32_t _waitMs,
+   const std::string &_modelName,
+@@ -2031,7 +2031,7 @@ void gz::sim::systems::ArduPilotPlugin::SendState() const
+     this->dataPtr->sock.sendto(
+         this->dataPtr->json_str.c_str(),
+         this->dataPtr->json_str.size(),
+-        this->dataPtr->fcu_address,
++        this->dataPtr->fcu_address.c_str(),
+         this->dataPtr->fcu_port_out);
+ 
+ #if DEBUG_JSON_IO
+diff --git a/src/SocketUDP.cc b/src/SocketUDP.cc
+index 5618c10..2d884de 100644
+--- a/src/SocketUDP.cc
++++ b/src/SocketUDP.cc
+@@ -114,7 +114,7 @@ ssize_t SocketUDP::recv(void *buf, size_t size, uint32_t timeout_ms) {
+ }
+ 
+ 
+-void SocketUDP::get_client_address(const char *&ip_addr, uint16_t &port) {
++void SocketUDP::get_client_address(std::string &ip_addr, uint16_t &port) {
+     ip_addr = inet_ntoa(in_addr.sin_addr);
+     port = ntohs(in_addr.sin_port);
+ }

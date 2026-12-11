@@ -1,0 +1,266 @@
+name: shishigawa-multi-portable
+services:
+  gazebo-shishigawa:
+    command: null
+    entrypoint:
+    - bash
+    - -c
+    - set -eo pipefail; python3 /single/generate_multi_world.py; export BASE_WORLD="$$GENERATED_WORLD";
+      exec /usr/local/bin/multi-asv-entrypoint.sh
+    environment:
+      BASE_WORLD: /workspace/worlds/shishigawa_test/worlds/shishigawa_rectangular_water_debug.sdf
+      CAMERA_BRIDGE_ENABLED: 'true'
+      DISPLAY: ${DISPLAY:-:0}
+      GAZEBO_VERBOSITY: '3'
+      GENERATED_WORLD: /tmp/shishigawa_multi_asv.sdf
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility,graphics,display
+      NVIDIA_VISIBLE_DEVICES: all
+      __NV_PRIME_RENDER_OFFLOAD: ${__NV_PRIME_RENDER_OFFLOAD:-1}
+      __GLX_VENDOR_LIBRARY_NAME: ${__GLX_VENDOR_LIBRARY_NAME:-nvidia}
+      QT_X11_NO_MITSHM: '1'
+      ROS_DOMAIN_ID: '0'
+      XDG_RUNTIME_DIR: /tmp/runtime-root
+      GZ_SIM_RESOURCE_PATH: /workspace/models
+    gpus:
+    - count: -1
+    image: asv-gazebo-multi:harmonic
+    networks:
+      default: null
+    volumes:
+    - ./worlds:/workspace/worlds:ro
+    - ./models:/workspace/models:ro
+    - ./scripts:/single:ro
+    - /tmp/.X11-unix:/tmp/.X11-unix
+    build:
+      context: .
+      dockerfile: docker/gazebo_multi/Dockerfile
+  ardupilot-sitl1:
+    command: null
+    depends_on:
+      gazebo-shishigawa:
+        condition: service_started
+        required: true
+    entrypoint:
+    - bash
+    - /single/sitl-entrypoint.sh
+    environment:
+      GAZEBO_HOST: gazebo-shishigawa
+      SITL_INSTANCE: '0'
+      SITL_SYSID: '1'
+      SITL_NAME: ASV1
+    image: asv-ardupilot-sitl-multi:latest
+    networks:
+      default: null
+    stdin_open: true
+    tty: true
+    volumes:
+    - ./scripts:/single:ro
+    build:
+      context: .
+      dockerfile: docker/ardupilot_sitl_multi/Dockerfile
+  mavros1:
+    command: null
+    depends_on:
+      ardupilot-sitl1:
+        condition: service_started
+        required: true
+    entrypoint:
+    - bash
+    - /single/mavros-entrypoint.sh
+    environment:
+      FCU_URL: tcp://ardupilot-sitl1:5760
+      GCS_URL: udp://:14551@${GCS_HOST:-192.168.11.21}:14551
+      MAVROS_NAMESPACE: /asv1
+      UAS_URL: /uas1
+      SYSTEM_ID: '1'
+      TARGET_SYSTEM_ID: '1'
+      TARGET_COMPONENT_ID: '1'
+    image: asv-mavros-multi:humble
+    networks:
+      default: null
+    stdin_open: true
+    tty: true
+    volumes:
+    - ./scripts:/single:ro
+    build:
+      context: .
+      dockerfile: docker/mavros_multi/Dockerfile
+  camera-streamer1:
+    command: null
+    depends_on:
+      gazebo-shishigawa:
+        condition: service_started
+        required: true
+    entrypoint: null
+    environment:
+      ROS_DOMAIN_ID: '0'
+      ROS_NAMESPACE: /asv1
+      IMAGE_TOPIC: /asv1/camera/front/image
+      UDP_HOST: ${ASV1_CAMERA_UDP_HOST:-192.168.11.21}
+      UDP_PORT: ${ASV1_CAMERA_UDP_PORT:-5600}
+      VIDEO_WIDTH: '1280'
+      VIDEO_HEIGHT: '720'
+      VIDEO_FPS: '30'
+      VIDEO_BITRATE_KBPS: '4000'
+      VIDEO_KEY_INT_MAX: '30'
+    image: asv-multi-camera-streamer:humble
+    networks:
+      default: null
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: docker/camera_streamer/Dockerfile
+  ardupilot-sitl2:
+    command: null
+    depends_on:
+      gazebo-shishigawa:
+        condition: service_started
+        required: true
+    entrypoint:
+    - bash
+    - /single/sitl-entrypoint.sh
+    environment:
+      GAZEBO_HOST: gazebo-shishigawa
+      SITL_INSTANCE: '1'
+      SITL_SYSID: '2'
+      SITL_NAME: ASV2
+    image: asv-ardupilot-sitl-multi:latest
+    networks:
+      default: null
+    stdin_open: true
+    tty: true
+    volumes:
+    - ./scripts:/single:ro
+    build:
+      context: .
+      dockerfile: docker/ardupilot_sitl_multi/Dockerfile
+  mavros2:
+    command: null
+    depends_on:
+      ardupilot-sitl2:
+        condition: service_started
+        required: true
+    entrypoint:
+    - bash
+    - /single/mavros-entrypoint.sh
+    environment:
+      FCU_URL: tcp://ardupilot-sitl2:5770
+      GCS_URL: udp://:14552@${GCS_HOST:-192.168.11.21}:14552
+      MAVROS_NAMESPACE: /asv2
+      UAS_URL: /uas2
+      SYSTEM_ID: '2'
+      TARGET_SYSTEM_ID: '2'
+      TARGET_COMPONENT_ID: '1'
+    image: asv-mavros-multi:humble
+    networks:
+      default: null
+    stdin_open: true
+    tty: true
+    volumes:
+    - ./scripts:/single:ro
+    build:
+      context: .
+      dockerfile: docker/mavros_multi/Dockerfile
+  camera-streamer2:
+    command: null
+    depends_on:
+      gazebo-shishigawa:
+        condition: service_started
+        required: true
+    entrypoint: null
+    environment:
+      ROS_DOMAIN_ID: '0'
+      ROS_NAMESPACE: /asv2
+      IMAGE_TOPIC: /asv2/camera/front/image
+      UDP_HOST: ${ASV2_CAMERA_UDP_HOST:-192.168.11.22}
+      UDP_PORT: ${ASV2_CAMERA_UDP_PORT:-5600}
+      VIDEO_WIDTH: '1280'
+      VIDEO_HEIGHT: '720'
+      VIDEO_FPS: '30'
+      VIDEO_BITRATE_KBPS: '4000'
+      VIDEO_KEY_INT_MAX: '30'
+    image: asv-multi-camera-streamer:humble
+    networks:
+      default: null
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: docker/camera_streamer/Dockerfile
+  ardupilot-sitl3:
+    command: null
+    depends_on:
+      gazebo-shishigawa:
+        condition: service_started
+        required: true
+    entrypoint:
+    - bash
+    - /single/sitl-entrypoint.sh
+    environment:
+      GAZEBO_HOST: gazebo-shishigawa
+      SITL_INSTANCE: '2'
+      SITL_SYSID: '3'
+      SITL_NAME: ASV3
+    image: asv-ardupilot-sitl-multi:latest
+    networks:
+      default: null
+    stdin_open: true
+    tty: true
+    volumes:
+    - ./scripts:/single:ro
+    build:
+      context: .
+      dockerfile: docker/ardupilot_sitl_multi/Dockerfile
+  mavros3:
+    command: null
+    depends_on:
+      ardupilot-sitl3:
+        condition: service_started
+        required: true
+    entrypoint:
+    - bash
+    - /single/mavros-entrypoint.sh
+    environment:
+      FCU_URL: tcp://ardupilot-sitl3:5780
+      GCS_URL: udp://:14553@${GCS_HOST:-192.168.11.21}:14553
+      MAVROS_NAMESPACE: /asv3
+      UAS_URL: /uas3
+      SYSTEM_ID: '3'
+      TARGET_SYSTEM_ID: '3'
+      TARGET_COMPONENT_ID: '1'
+    image: asv-mavros-multi:humble
+    networks:
+      default: null
+    stdin_open: true
+    tty: true
+    volumes:
+    - ./scripts:/single:ro
+    build:
+      context: .
+      dockerfile: docker/mavros_multi/Dockerfile
+  camera-streamer3:
+    command: null
+    depends_on:
+      gazebo-shishigawa:
+        condition: service_started
+        required: true
+    entrypoint: null
+    environment:
+      ROS_DOMAIN_ID: '0'
+      ROS_NAMESPACE: /asv3
+      IMAGE_TOPIC: /asv3/camera/front/image
+      UDP_HOST: ${ASV3_CAMERA_UDP_HOST:-192.168.11.23}
+      UDP_PORT: ${ASV3_CAMERA_UDP_PORT:-5600}
+      VIDEO_WIDTH: '1280'
+      VIDEO_HEIGHT: '720'
+      VIDEO_FPS: '30'
+      VIDEO_BITRATE_KBPS: '4000'
+      VIDEO_KEY_INT_MAX: '30'
+    image: asv-multi-camera-streamer:humble
+    networks:
+      default: null
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: docker/camera_streamer/Dockerfile
+networks:
+  default: {}

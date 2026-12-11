@@ -1,0 +1,13 @@
+# =========================================
+# ASV SITL Parameters
+# =========================================
+
+SERVO1_FUNCTION 73
+SERVO2_FUNCTION 0
+SERVO3_FUNCTION 74
+SERVO4_FUNCTION 0
+SERVO5_FUNCTION 0
+SERVO6_FUNCTION 0
+
+# Required boat class; preserve existing servo assignments.
+FRAME_CLASS 2

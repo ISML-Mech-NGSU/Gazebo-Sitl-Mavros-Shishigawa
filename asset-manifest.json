@@ -1,0 +1,138 @@
+[
+  {
+    "file": "worlds/shishigawa_test/worlds/shishigawa_rectangular_water_debug.sdf",
+    "sha256": "23bdce0511e2761adaddf0aca3c1a744cffafa2968cf9ed034f806a0c7d92961"
+  },
+  {
+    "file": "models/shishigawa_small_wave_water/model.sdf",
+    "sha256": "143ebb1568a8d65557fc4870dfa9d55bbec5e8f074d0e5a400fdbf199675079a"
+  },
+  {
+    "file": "models/shishigawa_small_wave_water/model.config",
+    "sha256": "c657c58b7eddcdf7fbdd026a70d934944573b87e19e126c362270bc304bfef76"
+  },
+  {
+    "file": "models/shishigawa_environment_enu/model.sdf",
+    "sha256": "4471ecbb5f550958b612d20851173de0c77924a288fec0b130c08bd1c02917bb"
+  },
+  {
+    "file": "models/shishigawa_environment_enu/model.config",
+    "sha256": "6b7c7f9b580a4ea3b5cd792513b411fc0e3ee456afa62e7f994cc336184340c9"
+  },
+  {
+    "file": "models/shishigawa_environment_enu/shishigawa_environment_enu_metadata.json",
+    "sha256": "6b90c6435a5a440228f3ebac87b8db3ebfe6b726857992ce71e2b4babbcb351f"
+  },
+  {
+    "file": "models/shishigawa_terrain_shoreline_z0/model.sdf",
+    "sha256": "64241f5cd73d4e61ddfb9772ba188202962e39c810cae3f05315b70934a11c1a"
+  },
+  {
+    "file": "models/shishigawa_terrain_shoreline_z0/model.config",
+    "sha256": "ccda1316b083ae6032d25c7bf9962d6940256ba7c64c94bde3875e34944b7f61"
+  },
+  {
+    "file": "models/shishigawa_terrain_shoreline_z0_water_view/model.sdf",
+    "sha256": "bf2f2f54be5794fa00592bd17191f0e74548d9293d6d13a48ed029c009491dbf"
+  },
+  {
+    "file": "models/shishigawa_terrain_shoreline_z0_water_view/model.config",
+    "sha256": "77ca4df1c7c34c15c3c8a9cf4cf5547a49fae33ab1b8d56cea07bd96b98987e7"
+  },
+  {
+    "file": "models/asv1/model.sdf",
+    "sha256": "fb87dba7dca95d39740bbfa1f3be3ff0933ffda0071c91184505023c91d94879"
+  },
+  {
+    "file": "models/asv1/model.config",
+    "sha256": "c0c281f983847c329ec20f670daa78950356f441c93c24c364cc12ccfaa62e29"
+  },
+  {
+    "file": "models/asv2/model.sdf",
+    "sha256": "b075c43270f813ad1ff2c983bc87a35c5812ddeb6d963a808ad34b7983e9881f"
+  },
+  {
+    "file": "models/asv2/model.config",
+    "sha256": "6f5a212554f13ab654d87bcc4b2bbd0d4f437326c6f1cccf5d433c639cf8bece"
+  },
+  {
+    "file": "models/asv3/model.sdf",
+    "sha256": "f2d0cdfadac459fce4fecd9c65f496260121ea5de4bdeaae8692cef431455023"
+  },
+  {
+    "file": "models/asv3/model.config",
+    "sha256": "621fb168bfd7fe3e5e5c8c893172a19334d4a1130ecdf0abe189aea48cdcff34"
+  },
+  {
+    "file": "models/asv/model.sdf",
+    "sha256": "848bcaf7af2f6b670610e5738f8e541b16eafba227e6a18a270852cbb4a6b393"
+  },
+  {
+    "file": "models/asv/model.config",
+    "sha256": "df2257de74dccb69f76fb3154d038b1bedacd36c458c6da5788684d9c6af6f14"
+  },
+  {
+    "file": "models/shishigawa_terrain_shoreline_z0/meshes/terrain_rgb.png",
+    "sha256": "d2513b389dc0a0c136468eb6fc6e2985819d121a052db453b324d502e3b1eb1d"
+  },
+  {
+    "file": "models/shishigawa_terrain_shoreline_z0/meshes/terrain.mtl",
+    "sha256": "ecadc8868b7f672deb61d312f35414e9092d075bdc6d2ef4817b0aaf3544d08a"
+  },
+  {
+    "file": "models/shishigawa_environment_enu/meshes/shishigawa_structures_visual_enu.obj",
+    "sha256": "38acb5565844135a85ea793e93198511355faf70beb09de28b6b5775f8a0e760"
+  },
+  {
+    "file": "models/shishigawa_environment_enu/meshes/shishigawa_buildings_visual_enu.mtl",
+    "sha256": "6f84e29b95a75524389e11f152fffbdb03114744469da6114608fea3a3d5d562"
+  },
+  {
+    "file": "models/shishigawa_environment_enu/meshes/shishigawa_buildings_visual_enu.obj",
+    "sha256": "c6afec3ce696fa7d0b0bb6e28f48b460cd60ab81ad7e7c4f7c84e4414a7f0d20"
+  },
+  {
+    "file": "models/shishigawa_environment_enu/meshes/shishigawa_structures_collision_enu.obj",
+    "sha256": "19b4df34bcba309956cb42b6528a9b516028b5b48f3f3135add6954eb4d1715b"
+  },
+  {
+    "file": "models/shishigawa_environment_enu/meshes/shishigawa_structures_visual_enu.mtl",
+    "sha256": "f04681366f2af97ac2962a3d5150ce6b86327379fba009d7ae7186e816dabbb4"
+  },
+  {
+    "file": "models/shishigawa_small_wave_water/meshes/water.mtl",
+    "sha256": "24d9cb35bccfbfdea5a362762186b7090ec3f23104956ae93b5e31513391695c"
+  },
+  {
+    "file": "models/shishigawa_small_wave_water/materials/textures/skybox_lowres.dds",
+    "sha256": "62cbed0ceaa102620bd0857ec8e17b72ca1c7f364870c407cacdbe99c470fc0c"
+  },
+  {
+    "file": "models/shishigawa_small_wave_water/materials/textures/wave_normals.dds",
+    "sha256": "943b5d189997f460ff8d4a35f5259d36809a5c6669a440d99b4f8b5abe0d8e4b"
+  },
+  {
+    "file": "models/shishigawa_small_wave_water/materials/programs/GerstnerWaves_vs_330.glsl",
+    "sha256": "2b9be7918f3793c0453a9627ff8605c7d030c0157dbfde608905f9ccbd36ad7c"
+  },
+  {
+    "file": "models/shishigawa_small_wave_water/materials/programs/GerstnerWaves_fs_330.glsl",
+    "sha256": "05daf5cae49c43748ac904687e3ce46653ca33efef262990b966fcd000e9cf70"
+  },
+  {
+    "file": "models/asv/meshes/asv_lowpoly.stl",
+    "sha256": "7756670b0eb9ee0ba9dd455e6a546dd10ff8e9821d80c6d2858ec3e21a1d70f3"
+  },
+  {
+    "file": "models/shishigawa_terrain_shoreline_z0/meshes/terrain_collision_lowpoly.stl",
+    "sha256": "e14ade1d3d74d41dc568d952872830197c8050910036712aaf2dd3bdcb91df8a"
+  },
+  {
+    "file": "models/shishigawa_terrain_shoreline_z0/meshes/terrain_visual_lowpoly.obj",
+    "sha256": "cb55d2a7dbedb16d307f428c8d31f6fd5b8a06b515122daf4ddd35748632168e"
+  },
+  {
+    "file": "models/shishigawa_small_wave_water/meshes/wave_grid_lowpoly.obj",
+    "sha256": "4df31d25eb833b7742ace1af37a7c1b18e47eebd79fd9b5be7c34a3aca841c21"
+  }
+]
