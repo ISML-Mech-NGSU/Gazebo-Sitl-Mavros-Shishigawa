@@ -73,7 +73,6 @@ services:
       FCU_URL: tcp://127.0.0.1:5760
       GCS_URL: udp://:14551@${GCS_HOST:-192.168.11.21}:14551
       MAVROS_NAMESPACE: /asv1
-      UAS_URL: /uas1
       SYSTEM_ID: '1'
       TARGET_SYSTEM_ID: '1'
       TARGET_COMPONENT_ID: '1'
@@ -150,7 +149,6 @@ services:
       FCU_URL: tcp://127.0.0.1:5770
       GCS_URL: udp://:14552@${GCS_HOST:-192.168.11.21}:14552
       MAVROS_NAMESPACE: /asv2
-      UAS_URL: /uas2
       SYSTEM_ID: '2'
       TARGET_SYSTEM_ID: '2'
       TARGET_COMPONENT_ID: '1'
@@ -227,7 +225,6 @@ services:
       FCU_URL: tcp://127.0.0.1:5780
       GCS_URL: udp://:14553@${GCS_HOST:-192.168.11.21}:14553
       MAVROS_NAMESPACE: /asv3
-      UAS_URL: /uas3
       SYSTEM_ID: '3'
       TARGET_SYSTEM_ID: '3'
       TARGET_COMPONENT_ID: '1'

@@ -18,7 +18,6 @@ GCS_URL="${GCS_URL:-}"
 
 MAVROS_NAMESPACE="${MAVROS_NAMESPACE:-/asv1}"
 
-UAS_URL="${UAS_URL:-/uas1}"
 
 # MAVROS own MAVLink system ID
 SYSTEM_ID="${SYSTEM_ID:-1}"
@@ -37,7 +36,6 @@ echo "MAVROS"
 echo "namespace           : ${MAVROS_NAMESPACE}"
 echo "FCU URL             : ${FCU_URL}"
 echo "GCS URL             : ${GCS_URL:-disabled}"
-echo "UAS URL             : ${UAS_URL}"
 echo "system ID           : ${SYSTEM_ID}"
 echo "target system ID    : ${TARGET_SYSTEM_ID}"
 echo "target component ID : ${TARGET_COMPONENT_ID}"
@@ -54,6 +52,7 @@ MAVROS_ARGS=(
     -p "fcu_url:=${FCU_URL}"
     -p "tgt_system:=${TARGET_SYSTEM_ID}"
     -p "tgt_component:=${TARGET_COMPONENT_ID}"
+    -p "system_id:=${SYSTEM_ID}"
 )
 
 # Add GCS URL only when specified
